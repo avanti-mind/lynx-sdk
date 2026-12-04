@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "avanti-mind-lynx-sdk"
+version = "0.0.0"
+description = "Lynx SDK by Avanti Mind Ltd. Name reserved; no release yet."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "Avanti Mind Ltd" }]
+classifiers = ["Development Status :: 1 - Planning", "License :: Other/Proprietary License"]
+
+[project.urls]
+Homepage = "https://avantimind.com"
+
+[tool.hatch.build.targets.wheel]
+packages = ["avanti_mind_lynx_sdk"]

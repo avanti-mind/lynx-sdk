@@ -1,0 +1,16 @@
+{
+    "name": "avanti-mind/lynx-sdk",
+    "description": "Lynx SDK by Avanti Mind Ltd. Name reserved; no release yet.",
+    "type": "library",
+    "license": "proprietary",
+    "homepage": "https://avantimind.com",
+    "authors": [
+        {
+            "name": "Avanti Mind Ltd",
+            "homepage": "https://avantimind.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2"
+    }
+}
