@@ -20,7 +20,30 @@ jobs:
           python-version: "3.12"
       - name: Build the placeholder
         run: |
-          python -m pip install --upgrade build
+          python -m pip install --upgrade build twine
           python -m build
+      # The runners use Docker-in-Docker, so the container-based
+      # pypa/gh-action-pypi-publish cannot see dist/. Trusted publishing is
+      # done directly instead: exchange the GitHub OIDC token for a
+      # short-lived PyPI upload token, then upload with twine.
       - name: Publish with trusted publishing (no stored token)
-        uses: pypa/gh-action-pypi-publish@release/v1
+        shell: python
+        run: |
+          import json, os, subprocess, urllib.request
+
+          audience = json.load(urllib.request.urlopen("https://pypi.org/_/oidc/audience"))["audience"]
+          req = urllib.request.Request(
+              os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=" + audience,
+              headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]},
+          )
+          oidc = json.load(urllib.request.urlopen(req))["value"]
+          mint = urllib.request.Request(
+              "https://pypi.org/_/oidc/mint-token",
+              data=json.dumps({"token": oidc}).encode(),
+              headers={"Content-Type": "application/json"},
+          )
+          token = json.load(urllib.request.urlopen(mint))["token"]
+          print("::add-mask::" + token, flush=True)
+          env = dict(os.environ, TWINE_USERNAME="__token__", TWINE_PASSWORD=token)
+          dists = sorted(os.path.join("dist", f) for f in os.listdir("dist"))
+          subprocess.run(["python", "-m", "twine", "upload", "--non-interactive", *dists], env=env, check=True)
